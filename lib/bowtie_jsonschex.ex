@@ -95,6 +95,28 @@ defmodule BowtieJSONSchex do
     {:reply, %{ok: true}, Map.put(state, :default_dialect, dialect)}
   end
 
+  defp handle_command(%{"cmd" => "run", "seq" => tseq, "output" => "annotations"}, state) do
+    {:reply,
+     %{
+       seq: tseq,
+       skipped: true,
+       message: "JSONSchex does not support annotation collection"
+     }, state}
+  end
+
+  defp handle_command(%{"cmd" => "run", "seq" => tseq, "output" => output}, state)
+       when output != "flag" do
+    {:reply,
+     %{
+       seq: tseq,
+       errored: true,
+       context: %{
+         message: "Unsupported output format",
+         output: output
+       }
+     }, state}
+  end
+
   defp handle_command(%{"cmd" => "run", "seq" => tseq, "case" => tcase}, state) do
     %{"schema" => raw_schema, "tests" => tests} = tcase
     registry = Map.get(tcase, "registry", %{})
